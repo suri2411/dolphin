@@ -434,7 +434,14 @@ const Info<bool> MAIN_ABORT_ON_PANIC_ALERT{{System::Main, "Interface", "AbortOnP
 const Info<bool> MAIN_OSD_MESSAGES{{System::Main, "Interface", "OnScreenDisplayMessages"}, true};
 const Info<int> MAIN_OSD_FONT_SIZE{{System::Main, "Settings", "OSDFontSize"}, 13};
 const Info<bool> MAIN_SKIP_NKIT_WARNING{{System::Main, "Interface", "SkipNKitWarning"}, false};
-const Info<bool> MAIN_CONFIRM_ON_STOP{{System::Main, "Interface", "ConfirmStop"}, true};
+// RomM Arcade: keine Nachfrage beim Beenden. Regulaeres Dolphin fragt hier
+// nach, und die Nachfrage ist ein modaler Dialog - am Fernseher, mit nichts
+// als einem Pad in der Hand, eine Sackgasse. Wer im Pad-Menue "Spiel
+// beenden" waehlt, hat die Nachfrage ohnehin schon beantwortet.
+//
+// Nur die Vorgabe, nicht erzwungen: wer den Wert in der Dolphin.ini oder
+// in den Einstellungen setzt, behaelt ihn.
+const Info<bool> MAIN_CONFIRM_ON_STOP{{System::Main, "Interface", "ConfirmStop"}, false};
 const Info<ShowCursor> MAIN_SHOW_CURSOR{{System::Main, "Interface", "CursorVisibility"},
                                         ShowCursor::OnMovement};
 const Info<bool> MAIN_LOCK_CURSOR{{System::Main, "Interface", "LockCursor"}, false};

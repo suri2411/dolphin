@@ -35,6 +35,7 @@
 
 #include "UICommon/DiscordPresence.h"
 
+#include "VideoCommon/RommMenuUI.h"
 #include "VideoCommon/AbstractGfx.h"
 #include "VideoCommon/Fifo.h"
 #include "VideoCommon/Present.h"
@@ -283,6 +284,22 @@ void Host_RequestRenderWindowSize(int w, int h)
 
 bool Host_UIBlocksControllerState()
 {
+  // RomM Arcade: solange das Pad-Menue offen ist, bekommt das Spiel keine
+  // Eingaben mehr. Sonst blaettert man im Menue und wirft im Spiel einen
+  // Gegenstand weg - es ist dasselbe Pad.
+  //
+  // Angehalten wird dafuer *nicht*. Der Kommentar direkt darunter sagt,
+  // warum das nicht ginge: die Darstellung laeuft nicht nebenlaeufig, im
+  // angehaltenen Zustand wird kein Bild mehr erzeugt - und damit auch die
+  // Ueberlagerung nicht gezeichnet. Das Bild stand still, das Menue blieb
+  // unsichtbar.
+  //
+  // Die Hotkeys bleiben erreichbar: der HotkeyScheduler oeffnet das Tor
+  // eigens wieder (ControlReference::SetInputGate(true)), bevor er sie
+  // abfragt. Sonst kaeme man aus dem Menue nicht mehr heraus.
+  if (g_romm_menu_ui && g_romm_menu_ui->IstOffen())
+    return true;
+
   // TODO: Remove the Paused check once async presentation is implemented.
   return ImGui::GetCurrentContext() && ImGui::GetIO().WantCaptureKeyboard &&
          Core::GetState(Core::System::GetInstance()) != Core::State::Paused;

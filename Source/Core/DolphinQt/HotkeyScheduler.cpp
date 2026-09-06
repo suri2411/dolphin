@@ -360,10 +360,6 @@ void HotkeyScheduler::Run()
         if (IsHotkey(HK_ROMM_MENU))
         {
           g_romm_menu_ui->Umschalten();
-          const bool jetzt_offen = g_romm_menu_ui->IstOffen();
-          if (Core::IsRunning(system))
-            Core::SetState(system, jetzt_offen ? Core::State::Paused :
-                                                 Core::State::Running);
         }
         else if (war_offen)
         {
@@ -372,11 +368,7 @@ void HotkeyScheduler::Run()
           if (IsHotkey(HK_ROMM_DOWN))
             g_romm_menu_ui->Runter();
           if (IsHotkey(HK_ROMM_BACK))
-          {
             g_romm_menu_ui->Schliessen();
-            if (Core::IsRunning(system))
-              Core::SetState(system, Core::State::Running);
-          }
           else if (IsHotkey(HK_ROMM_OK))
           {
             switch (g_romm_menu_ui->Gewaehlt())

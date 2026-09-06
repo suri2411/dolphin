@@ -334,7 +334,14 @@ constexpr std::array<HotkeyGroupInfo, NUM_HOTKEY_GROUPS> s_groups_info = {
      {_trans("USB Emulation Devices"), HK_SKYLANDERS_PORTAL, HK_INFINITY_BASE},
      // RomM Arcade: eigene Gruppe, damit der Launcher sie in der Hotkeys.ini
      // ansprechen kann, ohne fremde Belegungen anzufassen.
-     {_trans("RomM Arcade"), HK_ROMM_MENU, HK_ROMM_BACK}}};
+     // ignore_focus = true: diese Gruppe wird in dem Durchgang gelesen,
+     // fuer den der HotkeyScheduler das Eingabetor eigens wieder
+     // oeffnet. Ohne das riegelt das Menue sich selbst aus - es
+     // schliesst ja das Tor, damit das Spiel keine Eingaben bekommt,
+     // und naehme sich damit auch die eigene Steuerung. Aufgegangen ist
+     // es dann noch (da war das Tor offen), zu schliessen war es nicht
+     // mehr.
+     {_trans("RomM Arcade"), HK_ROMM_MENU, HK_ROMM_BACK, true}}};
 
 HotkeyManager::HotkeyManager()
 {
