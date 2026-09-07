@@ -359,9 +359,11 @@ void HotkeyScheduler::Run()
       {
         // Der Disc-Eintrag haengt am laufenden Spiel, nicht am Menue - also
         // bei jedem Durchgang nachfragen.
-        g_romm_menu_ui->SetzeDiscWechsel(
-            Core::IsRunning(system) &&
-            system.GetDVDInterface().HatMehrereDiscs());
+        auto& dvd = system.GetDVDInterface();
+        g_romm_menu_ui->SetzeDiscWechsel(Core::IsRunning(system) &&
+                                         dvd.HatMehrereDiscs());
+        g_romm_menu_ui->SetzeDiscStand(static_cast<int>(dvd.AktuelleDisc()),
+                                       static_cast<int>(dvd.DiscAnzahl()));
         const bool war_offen = g_romm_menu_ui->IstOffen();
         if (IsHotkey(HK_ROMM_MENU))
         {
@@ -395,7 +397,7 @@ void HotkeyScheduler::Run()
               // Liste, mit der gestartet wurde - genau das, was man am
               // Fernseher will.
               Core::CPUThreadGuard guard{system};
-              system.GetDVDInterface().AutoChangeDisc(guard);
+              dvd.AutoChangeDisc(guard);
               g_romm_menu_ui->Schliessen();
               break;
             }

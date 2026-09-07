@@ -5,6 +5,8 @@
 
 #include <array>
 
+#include <fmt/format.h>
+
 #include <imgui.h>
 
 #include "Common/Config/Config.h"
@@ -101,6 +103,17 @@ void RommMenuUI::Display()
     const bool gewaehlt = (i == m_index);
     // Selectable statt Text: ImGui hebt die Auswahl dann selbst hervor, in
     // den Farben des laufenden Stils.
+    if (static_cast<Eintrag>(i) == Eintrag::Disc && m_disc_anzahl > 1)
+    {
+      // Sagen, was passieren wird, statt "Naechste Disc". Wer blind wechselt,
+      // steht im offenen Discfach und weiss nicht, wie er zurueckkommt.
+      const int ziel = (m_disc_aktuell % m_disc_anzahl) + 1;
+      ImGui::Selectable(fmt::format("Disc {} einlegen  (jetzt {} von {})", ziel,
+                                    m_disc_aktuell, m_disc_anzahl)
+                            .c_str(),
+                        gewaehlt);
+      continue;
+    }
     ImGui::Selectable(EINTRAEGE[i], gewaehlt);
   }
 

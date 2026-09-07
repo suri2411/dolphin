@@ -37,6 +37,13 @@ public:
   void SetzeDiscWechsel(bool moeglich) { m_disc_moeglich = moeglich; }
   bool DiscMoeglich() const { return m_disc_moeglich; }
 
+  // Welche Disc liegt und wie viele es gibt - fuer die Beschriftung.
+  void SetzeDiscStand(int aktuell, int anzahl)
+  {
+    m_disc_aktuell = aktuell;
+    m_disc_anzahl = anzahl;
+  }
+
   bool IstOffen() const { return m_offen; }
   void Umschalten() { m_offen = !m_offen; }
   void Schliessen() { m_offen = false; }
@@ -49,6 +56,8 @@ public:
 private:
   bool m_offen = false;
   bool m_disc_moeglich = false;
+  int m_disc_aktuell = 1;
+  int m_disc_anzahl = 0;
   int m_index = 0;
 };
 

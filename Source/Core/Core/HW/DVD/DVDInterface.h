@@ -151,6 +151,12 @@ public:
   // sonst aus - ein Punkt, der beim Druecken nichts tut, laesst einen das
   // Pad fuer kaputt halten.
   bool HatMehrereDiscs() const { return !m_auto_disc_change_paths.empty(); }
+  // Welche Disc gerade liegt (ab 1) und wie viele es sind. Das Pad-Menue
+  // beschriftet seinen Eintrag damit: "Disc 2 einlegen" sagt, was passieren
+  // wird - "Naechste Disc" laesst einen raten und dann im offenen Discfach
+  // stehen.
+  size_t AktuelleDisc() const { return m_auto_disc_change_index + 1; }
+  size_t DiscAnzahl() const { return m_auto_disc_change_paths.size(); }
 
   // This function returns true and calls SConfig::SetRunningGameMetadata(Volume&, Partition&)
   // if both of the following conditions are true:
