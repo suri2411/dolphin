@@ -24,22 +24,31 @@ public:
     Leiser = 0,
     Lauter,
     Stumm,
+    Disc,
     Beenden,
     Anzahl,
   };
 
   void Display();
 
+  // Ob der Punkt "Disc wechseln" ueberhaupt etwas bewirken kann. Nur bei
+  // mehrteiligen Spielen, also wenn ueber eine .m3u-Liste gestartet wurde -
+  // sonst waere es ein Eintrag, der beim Druecken nichts tut.
+  void SetzeDiscWechsel(bool moeglich) { m_disc_moeglich = moeglich; }
+  bool DiscMoeglich() const { return m_disc_moeglich; }
+
   bool IstOffen() const { return m_offen; }
   void Umschalten() { m_offen = !m_offen; }
   void Schliessen() { m_offen = false; }
 
+  bool Zeigbar(int index) const;
   void Hoch();
   void Runter();
   Eintrag Gewaehlt() const { return static_cast<Eintrag>(m_index); }
 
 private:
   bool m_offen = false;
+  bool m_disc_moeglich = false;
   int m_index = 0;
 };
 

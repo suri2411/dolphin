@@ -24,6 +24,7 @@
 #include "Core/Config/UISettings.h"
 #include "Core/Core.h"
 #include "Core/FreeLookManager.h"
+#include "Core/HW/DVD/DVDInterface.h"
 #include "Core/HotkeyManager.h"
 #include "VideoCommon/RommMenuUI.h"
 #include "Core/IOS/IOS.h"
@@ -356,6 +357,11 @@ void HotkeyScheduler::Run()
       // einen Gegenstand weg.
       if (g_romm_menu_ui)
       {
+        // Der Disc-Eintrag haengt am laufenden Spiel, nicht am Menue - also
+        // bei jedem Durchgang nachfragen.
+        g_romm_menu_ui->SetzeDiscWechsel(
+            Core::IsRunning(system) &&
+            system.GetDVDInterface().HatMehrereDiscs());
         const bool war_offen = g_romm_menu_ui->IstOffen();
         if (IsHotkey(HK_ROMM_MENU))
         {
@@ -382,6 +388,17 @@ void HotkeyScheduler::Run()
             case RommMenuUI::Eintrag::Stumm:
               AudioCommon::ToggleMuteVolume(system);
               break;
+            case RommMenuUI::Eintrag::Disc:
+            {
+              // Nicht MainWindow::ChangeDisc: das oeffnet einen Dateidialog
+              // und braucht eine Maus. AutoChangeDisc blaettert durch die
+              // Liste, mit der gestartet wurde - genau das, was man am
+              // Fernseher will.
+              Core::CPUThreadGuard guard{system};
+              system.GetDVDInterface().AutoChangeDisc(guard);
+              g_romm_menu_ui->Schliessen();
+              break;
+            }
             case RommMenuUI::Eintrag::Beenden:
               // Erst schliessen, dann beenden: das Menue ueberlebt den
               // Fensterwechsel sonst und stuende beim naechsten Spiel offen.

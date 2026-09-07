@@ -146,6 +146,11 @@ public:
   void ChangeDisc(const Core::CPUThreadGuard& guard, const std::vector<std::string>& paths);
   void ChangeDisc(const Core::CPUThreadGuard& guard, const std::string& new_path);
   bool AutoChangeDisc(const Core::CPUThreadGuard& guard);
+  // RomM Arcade: ob ueberhaupt mehrere Discs vorliegen, das Spiel also ueber
+  // eine .m3u-Liste gestartet wurde. Das Pad-Menue blendet seinen Eintrag
+  // sonst aus - ein Punkt, der beim Druecken nichts tut, laesst einen das
+  // Pad fuer kaputt halten.
+  bool HatMehrereDiscs() const { return !m_auto_disc_change_paths.empty(); }
 
   // This function returns true and calls SConfig::SetRunningGameMetadata(Volume&, Partition&)
   // if both of the following conditions are true:

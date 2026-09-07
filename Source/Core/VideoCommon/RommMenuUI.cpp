@@ -17,25 +17,46 @@ namespace
 // Mittig und schmal: am Fernseher wird aus zwei Metern gelesen, und der
 // Rand eines Bildschirms ist dort oft abgeschnitten.
 constexpr float FENSTER_BREITE = 260.0f;
-constexpr std::array<const char*, 4> EINTRAEGE = {
+constexpr std::array<const char*, 5> EINTRAEGE = {
     "Leiser",
     "Lauter",
     "Ton aus / an",
+    "Nächste Disc",
     "Spiel beenden",
 };
 }  // namespace
 
+bool RommMenuUI::Zeigbar(int index) const
+{
+  // "Naechste Disc" nur bei mehrteiligen Spielen. Ein Eintrag, der beim
+  // Druecken nichts tut, ist schlimmer als keiner - man haelt das Pad fuer
+  // kaputt.
+  if (static_cast<Eintrag>(index) == Eintrag::Disc)
+    return m_disc_moeglich;
+  return true;
+}
+
 void RommMenuUI::Hoch()
 {
   const int anzahl = static_cast<int>(Eintrag::Anzahl);
-  // Umlaufend: mit vier Eintraegen ist der Weg nach oben zum letzten kuerzer
-  // als dreimal nach unten.
-  m_index = (m_index + anzahl - 1) % anzahl;
+  // Umlaufend, und ueber Verborgenes hinweg.
+  for (int schritt = 0; schritt < anzahl; ++schritt)
+  {
+    m_index = (m_index + anzahl - 1) % anzahl;
+    if (Zeigbar(m_index))
+      return;
+  }
 }
 
 void RommMenuUI::Runter()
 {
-  m_index = (m_index + 1) % static_cast<int>(Eintrag::Anzahl);
+  const int anzahl = static_cast<int>(Eintrag::Anzahl);
+  for (int schritt = 0; schritt < anzahl; ++schritt)
+  {
+    m_index = (m_index + 1) % anzahl;
+    if (Zeigbar(m_index))
+      return;
+  }
 }
 
 void RommMenuUI::Display()
@@ -63,6 +84,11 @@ void RommMenuUI::Display()
 
   // Der Wert gehoert dazu: "Leiser" ohne Zahl sagt nicht, ob man am Anschlag
   // ist oder ob die Taste gar nicht ankommt.
+  // Faellt der Eintrag unter dem Zeiger weg - etwa weil ein einteiliges
+  // Spiel gestartet wurde -, wandert er auf den naechsten sichtbaren.
+  if (!Zeigbar(m_index))
+    Runter();
+
   const int lautstaerke = Config::Get(Config::MAIN_AUDIO_VOLUME);
   const bool stumm = Config::Get(Config::MAIN_AUDIO_MUTED);
   ImGui::Text("Lautstärke: %d %%%s", lautstaerke, stumm ? "  (stumm)" : "");
@@ -70,6 +96,8 @@ void RommMenuUI::Display()
 
   for (int i = 0; i < static_cast<int>(Eintrag::Anzahl); ++i)
   {
+    if (!Zeigbar(i))
+      continue;
     const bool gewaehlt = (i == m_index);
     // Selectable statt Text: ImGui hebt die Auswahl dann selbst hervor, in
     // den Farben des laufenden Stils.
