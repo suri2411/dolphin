@@ -1,0 +1,55 @@
+# Veroeffentlichung fuer RomM Arcade: ein Tag romm-* baut Linux und Windows
+# aus genau diesem Stand und legt daraus das Release an - beide Dateien auf
+# einmal. Vorher waren das Handgriffe, und ein Release mit nur einer der
+# beiden Dateien haette den Launcher auf dem anderen System ins Leere laufen
+# lassen: er nimmt immer das neueste.
+#
+# Titel und Text kommen aus dem annotierten Tag: erste Zeile = Titel, der
+# Rest = Beschreibung.
+name: RomM Arcade – Veroeffentlichen
+
+on:
+  push:
+    tags: ['romm-*']
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    uses: ./.github/workflows/romm-linux.yml
+
+  windows:
+    uses: ./.github/workflows/romm-windows.yml
+
+  release:
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          filter: blob:none
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          titel=$(git tag -l --format='%(contents:subject)' "$TAG")
+          git tag -l --format='%(contents:body)' "$TAG" > notizen.md
+          test -n "$titel" || { echo "Tag $TAG ist nicht annotiert"; exit 1; }
+          ls -la dist
+          test -f dist/dolphin-romm-x86_64.AppImage
+          test -f dist/dolphin-romm-x64.zip
+          gh release create "$TAG" dist/dolphin-romm-x86_64.AppImage \
+            dist/dolphin-romm-x64.zip --verify-tag \
+            --title "$titel" --notes-file notizen.md

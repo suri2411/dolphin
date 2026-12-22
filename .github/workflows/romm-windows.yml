@@ -13,6 +13,8 @@ on:
   push:
     branches: [romm-arcade]
   workflow_dispatch:
+  # Von romm-release.yml aufgerufen, wenn ein Tag romm-* kommt.
+  workflow_call:
 
 jobs:
   build:

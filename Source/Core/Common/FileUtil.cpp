@@ -779,7 +779,24 @@ static std::string CreateSysDirectoryPath()
   const std::string sys_directory = s_android_sys_directory + DIR_SEP;
   ASSERT_MSG(COMMON, !s_android_sys_directory.empty(), "Sys directory has not been set");
 #else
-  const std::string sys_directory = SYSDATA_DIR DIR_SEP;
+  std::string sys_directory = SYSDATA_DIR DIR_SEP;
+#if defined(__linux__)
+  // RomM Arcade: DATA_DIR ist fest /usr/share/dolphin-emu/. Im AppImage (und
+  // in jedem anderswo ausgepackten Bau) liegt sys/ aber neben dem Programm,
+  // unter ../share/dolphin-emu/sys. Ohne diese Suche fehlten dort die
+  // IPL-Schriften, die GameSettings und die Spieldatenbank. Ein unter /usr
+  // installierter Bau landet auf demselben Ordner wie bisher.
+  const std::string exe_directory = GetExeDirectory();
+  if (!exe_directory.empty())
+  {
+    const std::string relative =
+        PathToString((StringToPath(exe_directory) / ".." / "share" / "dolphin-emu" / "sys")
+                         .lexically_normal()) +
+        DIR_SEP;
+    if (IsDirectory(relative))
+      sys_directory = relative;
+  }
+#endif
 #endif
 
   INFO_LOG_FMT(COMMON, "CreateSysDirectoryPath: Setting to {}", sys_directory);
