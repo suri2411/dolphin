@@ -44,8 +44,11 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
-          titel=$(git tag -l --format='%(contents:subject)' "$TAG")
-          git tag -l --format='%(contents:body)' "$TAG" > notizen.md
+          # Nur die erste Zeile: %(contents:subject) nimmt den ganzen ersten
+          # Absatz, und der hatte bei romm-2606a-8 zwei Zeilen.
+          git tag -l --format='%(contents)' "$TAG" > tag.txt
+          titel=$(head -n 1 tag.txt)
+          tail -n +2 tag.txt > notizen.md
           test -n "$titel" || { echo "Tag $TAG ist nicht annotiert"; exit 1; }
           ls -la dist
           test -f dist/dolphin-romm-x86_64.AppImage
